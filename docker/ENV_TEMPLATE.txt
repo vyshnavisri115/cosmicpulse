@@ -1,0 +1,49 @@
+# CosmicPulse Environment Variables Template
+# Copy this to .env and customize as needed
+# Usage: cp ENV_TEMPLATE.txt .env
+
+# PostgreSQL Configuration
+POSTGRES_USER=cosmic
+POSTGRES_PASSWORD=cosmic
+POSTGRES_DB=cosmicpulse
+
+# Redis Configuration
+REDIS_PASSWORD=
+# Leave empty for no password in development
+# For production, set a strong password
+
+# MinIO Configuration
+MINIO_ROOT_USER=cosmic
+MINIO_ROOT_PASSWORD=cosmic123
+
+# PgAdmin Configuration
+PGADMIN_DEFAULT_EMAIL=admin@cosmicpulse.local
+PGADMIN_DEFAULT_PASSWORD=cosmic
+
+# ============================================
+# Connection Strings (for your application)
+# ============================================
+
+# PostgreSQL
+DATABASE_URL=postgresql://cosmic:cosmic@localhost:5432/cosmicpulse
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# MinIO
+MINIO_ENDPOINT=localhost:9000
+MINIO_ACCESS_KEY=cosmic
+MINIO_SECRET_KEY=cosmic123
+
+# ============================================
+# Production Notes
+# ============================================
+# 
+# For production deployment:
+# 1. Generate strong passwords (32+ characters)
+# 2. Use Docker secrets instead of .env file
+# 3. Enable TLS/SSL for all services
+# 4. Restrict network access with firewalls
+# 5. Use the production compose override:
+#    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+

@@ -1,0 +1,21 @@
+# CosmicPulse Processing Requirements
+# Install with: pip install -r requirements.txt
+
+# Core scientific computing
+numpy>=1.26.0
+scipy>=1.11.0
+
+# Astronomy packages
+astropy>=5.3.0
+healpy>=1.16.0
+fitsio>=1.2.0
+
+# Visualization
+matplotlib>=3.8.0
+
+# Object storage
+minio>=7.2.0
+
+# Utilities
+python-dotenv>=1.0.0
+

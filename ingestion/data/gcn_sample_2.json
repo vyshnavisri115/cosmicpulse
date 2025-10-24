@@ -1,0 +1,26 @@
+{
+  "event_id": "GRB251015B",
+  "trigger_id": 750123457,
+  "event_type": "gamma_ray_burst",
+  "instrument": "Swift-BAT",
+  "ra": 234.567,
+  "dec": 45.678,
+  "error_radius": 3.1,
+  "energy_range": {
+    "min": 15,
+    "max": 150,
+    "unit": "keV"
+  },
+  "duration": {
+    "t90": 1.2,
+    "unit": "seconds"
+  },
+  "detection_significance": 12.3,
+  "classification": "short_grb",
+  "notice_type": "Alert",
+  "fluence": 1.8e-7,
+  "peak_flux": 5.6,
+  "photon_index": -2.1,
+  "redshift": 0.45
+}
+

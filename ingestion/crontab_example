@@ -1,0 +1,14 @@
+# NASA Data Ingestion Cron Configuration
+# Add these lines to your crontab with: crontab -e
+
+# Run NASA DONKI solar events every hour
+0 * * * * cd /Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion && python3 nasa_donki.py --days 1 --event-types flr cme sep >> /var/log/nasa_donki.log 2>&1
+
+# Run NASA GCN GRB events every 30 minutes
+*/30 * * * * cd /Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion && python3 nasa_gcn.py --recent --limit 50 >> /var/log/nasa_gcn.log 2>&1
+
+# Run unified scheduler every hour (alternative to individual scripts)
+# 0 * * * * cd /Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion && python3 nasa_scheduler.py >> /var/log/nasa_scheduler.log 2>&1
+
+# Continuous mode (run as daemon)
+# @reboot cd /Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion && nohup python3 nasa_scheduler.py --continuous --interval 3600 >> /var/log/nasa_scheduler.log 2>&1 &

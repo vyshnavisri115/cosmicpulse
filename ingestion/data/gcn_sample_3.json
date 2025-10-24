@@ -1,0 +1,20 @@
+{
+  "event_id": "IceCube-251015A",
+  "trigger_id": 140567890,
+  "event_type": "neutrino",
+  "instrument": "IceCube",
+  "ra": 78.234,
+  "dec": 12.567,
+  "error_radius": 0.5,
+  "energy_range": {
+    "min": 100,
+    "max": 1000,
+    "unit": "GeV"
+  },
+  "detection_significance": 3.2,
+  "notice_type": "ICECUBE_ASTROTRACK_GOLD",
+  "alert_type": "NU_TRACK",
+  "event_energy_tev": 0.234,
+  "far": 0.5
+}
+

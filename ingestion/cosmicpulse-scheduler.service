@@ -1,0 +1,31 @@
+[Unit]
+Description=CosmicPulse NASA Data Ingestion Scheduler
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=cosmicpulse
+Group=cosmicpulse
+WorkingDirectory=/Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion
+ExecStart=/usr/bin/python3 /Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion/scheduler.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=60
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cosmicpulse-scheduler
+
+# Environment variables
+Environment=PYTHONPATH=/Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion
+Environment=API_URL=http://localhost:8000
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/Users/srivyshnavikampelli/Desktop/workspace/cosmicpulse/ingestion
+
+[Install]
+WantedBy=multi-user.target

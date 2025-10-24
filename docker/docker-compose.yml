@@ -1,0 +1,161 @@
+version: '3.9'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:latest
+    container_name: cosmicpulse_postgres
+    environment:
+      POSTGRES_USER: cosmic
+      POSTGRES_PASSWORD: cosmic
+      POSTGRES_DB: cosmicpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - cosmicpulse_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cosmic -d cosmicpulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Redis Cache & Pub/Sub
+  redis:
+    image: redis:latest
+    container_name: cosmicpulse_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - cosmicpulse_network
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # MinIO Object Storage (S3-compatible)
+  minio:
+    image: minio/minio:latest
+    container_name: cosmicpulse_minio
+    environment:
+      MINIO_ROOT_USER: cosmic
+      MINIO_ROOT_PASSWORD: cosmic123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - cosmicpulse_network
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+
+  # CosmicPulse API Service
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    container_name: cosmicpulse_api
+    environment:
+      DATABASE_URL: postgresql://cosmic:cosmic@postgres:5432/cosmicpulse
+      REDIS_URL: redis://redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: cosmic
+      MINIO_SECRET_KEY: cosmic123
+      MINIO_SECURE: "false"
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../api:/app
+    networks:
+      - cosmicpulse_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # CosmicPulse Web Service
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    container_name: cosmicpulse_web
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    networks:
+      - cosmicpulse_network
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PgAdmin - PostgreSQL Web Admin Interface
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cosmicpulse_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cosmicpulse.com
+      PGADMIN_DEFAULT_PASSWORD: cosmic
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - cosmicpulse_network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: cosmicpulse_postgres_data
+    driver: local
+  redis_data:
+    name: cosmicpulse_redis_data
+    driver: local
+  minio_data:
+    name: cosmicpulse_minio_data
+    driver: local
+  pgadmin_data:
+    name: cosmicpulse_pgadmin_data
+    driver: local
+
+networks:
+  cosmicpulse_network:
+    name: cosmicpulse_network
+    driver: bridge
+

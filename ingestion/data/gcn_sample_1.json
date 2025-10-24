@@ -1,0 +1,25 @@
+{
+  "event_id": "GRB251015A",
+  "trigger_id": 750123456,
+  "event_type": "gamma_ray_burst",
+  "instrument": "Fermi-GBM",
+  "ra": 123.456,
+  "dec": -12.345,
+  "error_radius": 5.2,
+  "energy_range": {
+    "min": 50,
+    "max": 300,
+    "unit": "keV"
+  },
+  "duration": {
+    "t90": 23.4,
+    "unit": "seconds"
+  },
+  "detection_significance": 15.8,
+  "classification": "long_grb",
+  "notice_type": "Ground",
+  "fluence": 2.5e-6,
+  "peak_flux": 3.2,
+  "photon_index": -1.8
+}
+
